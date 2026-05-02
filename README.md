@@ -19,3 +19,12 @@ sudo systemctl enable nginx
 sudo systemctl start nginx
 sudo systemctl status nginx
 ```
+
+### 3. Go to [this side](https://www.duckdns.org) and setup duckdns
+![duckdns](docs/media/duckdns.png)
+When you create a domain, you will get a token. Paste the token and domain name to env file. Then run duckdns.sh to update the ip address of your domain.
+```shellcd tools
+./setup-duckdns.sh
+```
+
+##
