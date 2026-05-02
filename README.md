@@ -27,4 +27,7 @@ When you create a domain, you will get a token. Paste the token and domain name 
 ./setup-duckdns.sh
 ```
 
-##
+### 4. Run setup-nginx.sh to setup nginx
+```shellcd tools
+./setup-nginx.sh
+```
