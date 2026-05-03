@@ -29,6 +29,19 @@ configure_nginx() {
     --command="
 set -e
 
+echo 'Installing/checking Nginx dependencies...'
+sudo apt update
+sudo apt install -y nginx curl ca-certificates
+
+echo 'Creating Nginx configuration directories if missing...'
+sudo mkdir -p /etc/nginx/sites-available
+sudo mkdir -p /etc/nginx/sites-enabled
+
+echo 'Enabling and starting Nginx...'
+sudo systemctl enable nginx
+sudo systemctl start nginx
+
+echo 'Writing Nginx reverse proxy configuration...'
 sudo tee /etc/nginx/sites-available/integration4 > /dev/null <<'EOF'
 server {
     listen 80;
@@ -46,11 +59,18 @@ server {
 }
 EOF
 
+echo 'Enabling Integration 4 Nginx site...'
 sudo ln -sf /etc/nginx/sites-available/integration4 /etc/nginx/sites-enabled/integration4
 sudo rm -f /etc/nginx/sites-enabled/default
 
+echo 'Testing Nginx configuration...'
 sudo nginx -t
+
+echo 'Reloading Nginx...'
 sudo systemctl reload nginx
+
+echo 'Nginx status:'
+sudo systemctl status nginx --no-pager
 "
 }
 
