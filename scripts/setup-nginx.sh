@@ -98,6 +98,7 @@ write_nginx_config() {
     set -e
     sudo tee ${nginx_upstream_config} >/dev/null <<'NGINX_UPSTREAM'
 upstream kdgrides_app {
+  ip_hash;
   server 127.0.0.1:8081 max_fails=3 fail_timeout=10s;
   server 127.0.0.1:8082 max_fails=3 fail_timeout=10s;
 }

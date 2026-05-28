@@ -118,6 +118,7 @@ reload_nginx_with_ports() {
 
   {
     printf 'upstream kdgrides_app {\n'
+    printf '  ip_hash;\n'
     for port in "${ports[@]}"; do
       printf '  server 127.0.0.1:%s max_fails=3 fail_timeout=10s;\n' "${port}"
     done
