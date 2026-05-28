@@ -77,7 +77,7 @@ validate_arguments() {
 run_remote() {
   local remote_command="$1"
 
-  gcloud compute ssh "${vm_name}" \
+  gcloud compute ssh "${ssh_user}@${vm_name}" \
     --zone="${zone}" \
     --project="${project_id}" \
     --command="${remote_command}"

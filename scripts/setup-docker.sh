@@ -38,6 +38,10 @@ load_env() {
   source "${repo_dir}/.env"
 }
 
+ssh_target() {
+  printf '%s@%s' "${ssh_user}" "${vm_name}"
+}
+
 validate_arguments() {
   if [[ "$#" -eq 0 ]]; then
     return 0
@@ -53,7 +57,7 @@ validate_arguments() {
 }
 
 install_docker() {
-  gcloud compute ssh "${vm_name}" \
+  gcloud compute ssh "$(ssh_target)" \
     --zone="${zone}" \
     --project="${project_id}" \
     --command="

@@ -17,6 +17,7 @@ required_vars=(
   image_family
   boot_disk_size
   network_tag
+  ssh_user
   duckdns_domain
   duckdns_token
   full_domain
