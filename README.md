@@ -1,33 +1,51 @@
-# Infrastructure initialization
-### Prepare environment
-Prepare config.env in /tools. Make sure the working directory has execution permission.
-```shellcd tools
-chmod +x /tools/*.sh
+# Infrastructure
+
+Infrastructure scripts and CI configuration for the KdG Rides Integration 4 deployment.
+
+The pipeline is intended to be used by the Spring backend project. The backend project builds, tests, scans, publishes the Docker image, and then runs these infrastructure scripts.
+
+## Architecture
+
+- Google Compute Engine VM runs Nginx and two Docker app containers.
+- Nginx terminates HTTPS with a Let's Encrypt certificate from Certbot.
+- Nginx proxies traffic to two local containers on `127.0.0.1:8081` and `127.0.0.1:8082`.
+- Rolling deployment updates one container at a time and rewrites the Nginx upstream so one healthy backend remains available.
+- PostgreSQL runs on Google Cloud SQL and only allows access from the VM public IP.
+- DuckDNS points `kdg-rides.duckdns.org` to the reserved VM static IP.
+
+## Scripts
+
+Run from the repository root:
+
+```bash
+./scripts/check-env.sh
+./scripts/create-vm.sh
+./scripts/setup-firewall.sh
+./scripts/setup-docker.sh
+./scripts/setup-duckdns.sh
+./scripts/setup-cloud-sql.sh
+./scripts/setup-nginx.sh
+./scripts/deploy.sh
 ```
 
-### 1. Run setup-vm.sh to create vm and setup firewall rules with setup-firewall.sh
-```shellcd tools
-./setup-vm.sh
-./setup-firewall.sh
+Manual destroy:
+
+```bash
+./scripts/destroy.sh
 ```
 
-### 2. Install nginx
-```shellcd tools
-sudo apt update
-sudo apt install -y nginx curl ca-certificates
-sudo systemctl enable nginx
-sudo systemctl start nginx
-sudo systemctl status nginx
+Cloud SQL is kept by default. To delete it too:
+
+```bash
+DESTROY_CLOUD_SQL=true ./scripts/destroy.sh
 ```
 
-### 3. Go to [this side](https://www.duckdns.org) and setup duckdns
-![duckdns](docs/media/duckdns.png)
-When you create a domain, you will get a token. Paste the token and domain name to env file. Then run duckdns.sh to update the ip address of your domain.
-```shellcd tools
-./setup-duckdns.sh
-```
+## Required GitLab Variables
 
-### 4. Run setup-nginx.sh to setup nginx
-```shellcd tools
-./setup-nginx.sh
-```
+The backend project needs:
+
+- `GCP_SERVICE_ACCOUNT_KEY` as a File variable
+- `INFRA_ENV_FILE` as a File variable
+- backend runtime variables such as `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAP_ID`, `ORS_API_KEY`, `DE_LIJN_API_KEY`, and `APP_BASE_URL`
+
+GitLab provides the container registry variables used by the pipeline.
