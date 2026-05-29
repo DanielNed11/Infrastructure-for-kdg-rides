@@ -89,6 +89,8 @@ vm_create() {
     --boot-disk-size="${boot_disk_size}" \
     --address="${static_ip}" \
     --tags="${network_tag}" \
+    --service-account="${app_service_account_name}@${project_id}.iam.gserviceaccount.com" \
+    --scopes=cloud-platform \
     || fail "Could not create VM '${vm_name}'"
 }
 
@@ -117,10 +119,25 @@ ensure_vm() {
   fi
 }
 
+ensure_app_service_account() {
+  local app_service_account_email="${app_service_account_name}@${project_id}.iam.gserviceaccount.com"
+
+  if gcloud iam service-accounts describe "${app_service_account_email}" \
+    --project="${project_id}" >/dev/null 2>&1; then
+    log "Service account ${app_service_account_email} already exists"
+  else
+    gcloud iam service-accounts create "${app_service_account_name}" \
+      --project="${project_id}" \
+      --display-name="Integration 4 app VM service account"
+      log "Created service account ${app_service_account_email}"
+  fi
+}
+
 main() {
   validate_arguments "$@"
   check_dependency "gcloud"
   load_env
+  ensure_app_service_account
   ensure_static_ip
   ensure_vm
   log "VM external IP: ${static_ip}"

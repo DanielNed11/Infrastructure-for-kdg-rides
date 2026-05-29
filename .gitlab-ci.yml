@@ -130,6 +130,7 @@ setup-infrastructure:
     - ./scripts/setup-docker.sh
     - ./scripts/setup-duckdns.sh
     - ./scripts/setup-cloud-sql.sh
+    - ./scripts/setup-storage.sh
     - ./scripts/setup-nginx.sh
   rules:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"

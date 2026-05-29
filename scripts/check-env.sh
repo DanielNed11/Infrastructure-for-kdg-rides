@@ -28,6 +28,9 @@ required_vars=(
   db_name
   db_user
   db_password
+  gcs_bucket_name
+  gcs_bucket_location
+  app_service_account_name
 )
 
 usage() {
