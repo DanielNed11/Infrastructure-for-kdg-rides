@@ -13,10 +13,8 @@ usage() {
   cat <<EOF
 Usage: ${script_name} [--help]
 
-Delete the VM, HTTP/HTTPS firewall rule, and static IP.
+Delete the VM, HTTP/HTTPS firewall rule, Cloud SQL, Google Cloud Storage, and static IP.
 
-Cloud SQL is kept by default. To also delete Cloud SQL, run with:
-  DESTROY_CLOUD_SQL=true ${script_name}
 EOF
 }
 
@@ -101,10 +99,6 @@ delete_static_ip() {
 }
 
 delete_cloud_sql() {
-  if [[ "${DESTROY_CLOUD_SQL:-false}" != "true" ]]; then
-    log "Keeping Cloud SQL instance ${db_instance_name}"
-    return 0
-  fi
 
   if gcloud sql instances describe "${db_instance_name}" \
     --project="${project_id}" \
@@ -118,6 +112,21 @@ delete_cloud_sql() {
   fi
 }
 
+delete_gcs_bucket() {
+  local bucket_uri="gs://${gcs_bucket_name}"
+
+  if gcloud storage buckets describe "${bucket_uri}" \
+    --project="${project_id}" \
+    >/dev/null 2>&1; then
+    gcloud storage rm --recursive "${bucket_uri}" \
+      --project="${project_id}" \
+      --quiet
+    log "Deleted GCS bucket ${bucket_uri}"
+  else
+    log "GCS bucket ${bucket_uri} does not exist"
+  fi
+}
+
 main() {
   validate_arguments "$@"
   check_dependency gcloud
@@ -126,6 +135,7 @@ main() {
   delete_firewall_rule
   delete_static_ip
   delete_cloud_sql
+  delete_gcs_bucket
   log "Destroy complete"
 }
 
