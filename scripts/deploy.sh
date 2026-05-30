@@ -134,35 +134,25 @@ remote_target() {
   fi
 }
 
-write_env_var() {
-  local output_file="$1"
-  local var_name="$2"
-  local var_value="${!var_name:-}"
-
-  if [[ -n "${var_value}" ]]; then
-    printf '%s=%s\n' "${var_name}" "${var_value}" >>"${output_file}"
-  fi
-}
-
 create_runtime_env_file() {
   local output_file="$1"
   local datasource_url="jdbc:postgresql://${sql_ip}:${db_port}/${db_name}"
 
   : >"${output_file}"
 
-  write_env_var "${output_file}" GOOGLE_CLIENT_ID
-  write_env_var "${output_file}" GOOGLE_CLIENT_SECRET
-  write_env_var "${output_file}" ORS_API_KEY
-  write_env_var "${output_file}" GOOGLE_MAP_ID
-  write_env_var "${output_file}" GOOGLE_MAPS_API_KEY
-  write_env_var "${output_file}" DE_LIJN_API_KEY
-  write_env_var "${output_file}" APP_BASE_URL
-
   {
+    printf 'GOOGLE_CLIENT_ID=%s\n' "${GOOGLE_CLIENT_ID}"
+    printf 'GOOGLE_CLIENT_SECRET=%s\n' "${GOOGLE_CLIENT_SECRET}"
+    printf 'ORS_API_KEY=%s\n' "${ORS_API_KEY:-}"
+    printf 'GOOGLE_MAP_ID=%s\n' "${GOOGLE_MAP_ID:-}"
+    printf 'GOOGLE_MAPS_API_KEY=%s\n' "${GOOGLE_MAPS_API_KEY:-}"
+    printf 'DE_LIJN_API_KEY=%s\n' "${DE_LIJN_API_KEY:-}"
+    printf 'APP_BASE_URL=%s\n' "${APP_BASE_URL:-}"
     printf 'SPRING_PROFILES_ACTIVE=production\n'
     printf 'SPRING_DATASOURCE_URL=%s\n' "${datasource_url}"
     printf 'SPRING_DATASOURCE_USERNAME=%s\n' "${db_user}"
     printf 'SPRING_DATASOURCE_PASSWORD=%s\n' "${db_password}"
+    printf 'GCS_BUCKET_NAME=%s\n' "${gcs_bucket_name}"
   } >>"${output_file}"
 }
 

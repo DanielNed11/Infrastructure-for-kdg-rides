@@ -108,6 +108,7 @@ NGINX_UPSTREAM
 server {
   listen 80;
   server_name ${domain};
+  client_max_body_size 10m;
 
   location / {
       proxy_pass http://kdgrides_app;
