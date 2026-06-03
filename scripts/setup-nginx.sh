@@ -105,10 +105,32 @@ upstream kdgrides_app {
 NGINX_UPSTREAM
 
     sudo tee ${nginx_config} >/dev/null <<'NGINX_CONFIG'
+map \$http_upgrade \$connection_upgrade {
+  default upgrade;
+  '' close;
+}
+
 server {
   listen 80;
   server_name ${domain};
   client_max_body_size 10m;
+
+  location /ws/ {
+      proxy_pass http://kdgrides_app;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade \$http_upgrade;
+      proxy_set_header Connection \$connection_upgrade;
+      proxy_set_header Host \$host;
+      proxy_set_header X-Real-IP \$remote_addr;
+      proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto \$scheme;
+      proxy_set_header X-Forwarded-Host \$host;
+      proxy_set_header X-Forwarded-Port \$server_port;
+      proxy_read_timeout 3600s;
+      proxy_send_timeout 3600s;
+      proxy_buffering off;
+      proxy_cache off;
+  }
 
   location / {
       proxy_pass http://kdgrides_app;
